@@ -5,6 +5,43 @@ import Config from "../config";
 import logger from "../utils/logger";
 import { getOrCreateUserIDFromOidcSub } from "./create-user";
 
+
+// Cache for userinfo lookups (keyed by sub claim, TTL 1 hour)
+const userInfoCache = new Map<string, { data: any; expires: number }>();
+
+// Fetch user profile from Auth0 userinfo endpoint with caching
+async function fetchUserInfo(token: string, issuer: string, sub?: string): Promise<any> {
+  // Check cache first
+  if (sub) {
+    const cached = userInfoCache.get(sub);
+    if (cached && cached.expires > Date.now()) {
+      return cached.data;
+    }
+  }
+
+  try {
+    const userinfoUrl = issuer + (issuer.endsWith("/") ? "" : "/") + "userinfo";
+    const response = await fetch(userinfoUrl, {
+      headers: { Authorization: "Bearer " + token },
+    });
+    if (!response.ok) {
+      logger.warn("Failed to fetch userinfo", { status: response.status });
+      return null;
+    }
+    const data = await response.json();
+
+    // Cache for 1 hour, only an answer about this same subject
+    if (sub && data && data.sub === sub) {
+      userInfoCache.set(sub, { data, expires: Date.now() + 3600000 });
+    }
+
+    return data;
+  } catch (err) {
+    logger.warn("Error fetching userinfo", { error: err });
+    return null;
+  }
+}
+
 // JWT validation middleware using OIDC
 const jwtValidation = expressjwt({
   // Dynamically provide signing key based on the kid in the header and the signing keys provided by JWKS endpoint
@@ -70,6 +107,30 @@ const extractUserFromJWT = (
       if (req.jwtPayload) {
         // Map OIDC sub to local user ID
         const oidcSub = req.jwtPayload.sub;
+
+        // If email is missing from access token, fetch from userinfo endpoint
+        const namespace = Config.authNamespace || "";
+        if (!req.jwtPayload.email && !req.jwtPayload[namespace + "email"]) {
+          const authHeader = req.headers.authorization;
+          const token = authHeader ? authHeader.substring(7) : "";
+          const userInfo = await fetchUserInfo(token, Config.authIssuer as string, req.jwtPayload.sub);
+          if (userInfo && userInfo.sub === oidcSub) {
+            // The email finds (or claims) the Polis account with that address,
+            // so only a verified email of this same subject is used. An
+            // unverified one stays unset: otherwise anyone who signs up with
+            // the identity provider under someone else's address would take
+            // over that person's Polis account.
+            if (userInfo.email && userInfo.email_verified === true) {
+              req.jwtPayload.email = userInfo.email;
+              req.jwtPayload.email_verified = true;
+            }
+            req.jwtPayload.name = userInfo.name;
+            req.jwtPayload.nickname = userInfo.nickname;
+            req.jwtPayload.picture = userInfo.picture;
+          } else if (userInfo) {
+            logger.warn("userinfo answered for a different subject; ignored");
+          }
+        }
 
         try {
           const localUid = await getOrCreateUserIDFromOidcSub(
