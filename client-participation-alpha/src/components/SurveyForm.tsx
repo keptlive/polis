@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react'
-import { submitComment } from '../api/comments'
-import { getConversationToken } from '../lib/auth'
-import type { Translations } from '../strings/types'
+import React, { useEffect, useRef, useState } from "react"
+import { submitComment } from "../api/comments"
+import { getConversationToken } from "../lib/auth"
+import type { Translations } from "../strings/types"
 
 interface SurveyFormProps {
   s: Translations
@@ -15,25 +15,21 @@ const submitPerspectiveAPI = async (text: string, conversation_id: string) => {
 
   try {
     const resp = await submitComment({
-      txt: text.replace(/\n/g, ' '),
+      txt: text.replace(/\n/g, " "),
       conversation_id,
       pid: pid || -1,
-      vote: -1
+      vote: -1,
     })
 
-    // Dispatch event to notify visualization to update
     window.dispatchEvent(
-      new CustomEvent('polis-comment-submitted', {
-        detail: { conversation_id }
+      new CustomEvent("polis-comment-submitted", {
+        detail: { conversation_id },
       })
     )
-    console.log('dispatched polis-comment-submitted event')
-
-    // The net module automatically handles JWT extraction and storage
+    console.log("dispatched polis-comment-submitted event")
     return resp
   } catch (error) {
-    console.error('Comment submission failed:', error)
-    // Re-throw for caller to handle if needed
+    console.error("Comment submission failed:", error)
     throw error
   }
 }
@@ -41,56 +37,73 @@ const submitPerspectiveAPI = async (text: string, conversation_id: string) => {
 export default function SurveyForm({
   s,
   conversation_id,
-  requiresInviteCode = false
+  requiresInviteCode = false,
 }: SurveyFormProps) {
-  const [text, setText] = useState<string>('')
-  const [feedback, setFeedback] = useState<string>('')
-  const [error, setError] = useState<string>('')
-  const [isAuthed, setIsAuthed] = useState<boolean>(!!getConversationToken(conversation_id)?.token)
+  const [text, setText] = useState<string>("")
+  const [feedback, setFeedback] = useState<string>("")
+  const [error, setError] = useState<string>("")
+  const [isAuthed, setIsAuthed] = useState<boolean>(
+    !!getConversationToken(conversation_id)?.token
+  )
+  const bannerRef = useRef<HTMLDivElement>(null)
   const maxLength = 400
 
   useEffect(() => {
-    const onInviteOrLogin = () => setIsAuthed(!!getConversationToken(conversation_id)?.token)
-    window.addEventListener('invite-code-submitted', onInviteOrLogin)
-    window.addEventListener('login-code-submitted', onInviteOrLogin)
+    const onInviteOrLogin = () =>
+      setIsAuthed(!!getConversationToken(conversation_id)?.token)
+    window.addEventListener("invite-code-submitted", onInviteOrLogin)
+    window.addEventListener("login-code-submitted", onInviteOrLogin)
     return () => {
-      window.removeEventListener('invite-code-submitted', onInviteOrLogin)
-      window.removeEventListener('login-code-submitted', onInviteOrLogin)
+      window.removeEventListener("invite-code-submitted", onInviteOrLogin)
+      window.removeEventListener("login-code-submitted", onInviteOrLogin)
     }
   }, [conversation_id])
+
+  // Auto-dismiss feedback after 8 seconds
+  useEffect(() => {
+    if (feedback) {
+      const timer = setTimeout(() => setFeedback(""), 8000)
+      return () => clearTimeout(timer)
+    }
+  }, [feedback])
+
+  // Scroll banner into view when it appears
+  useEffect(() => {
+    if (feedback && bannerRef.current) {
+      bannerRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" })
+    }
+  }, [feedback])
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!text.trim()) return
 
-    setFeedback('')
-    setError('')
+    setFeedback("")
+    setError("")
     const submittedText = text
-    setText('')
+    setText("")
 
     try {
       await submitPerspectiveAPI(submittedText, conversation_id)
       setFeedback(s.commentSent)
     } catch (err: unknown) {
-      console.error('Comment submission failed:', err)
+      console.error("Comment submission failed:", err)
 
-      // Parse error message
       const error = err as { responseText?: string; message?: string }
-      const errorText = error.responseText || error.message || ''
+      const errorText = error.responseText || error.message || ""
       let errorMessage = s.commentSendFailed
 
-      if (errorText.includes('polis_err_conversation_is_closed')) {
+      if (errorText.includes("polis_err_conversation_is_closed")) {
         errorMessage = s.commentErrorConversationClosed
-      } else if (errorText.includes('polis_err_comment_duplicate')) {
+      } else if (errorText.includes("polis_err_comment_duplicate")) {
         errorMessage = s.commentErrorDuplicate
-      } else if (errorText.includes('polis_err_xid_required')) {
+      } else if (errorText.includes("polis_err_xid_required")) {
         errorMessage = s.xidRequired
-      } else if (errorText.includes('polis_err_xid_not_allowed')) {
+      } else if (errorText.includes("polis_err_xid_not_allowed")) {
         errorMessage = s.xidRequired
       }
 
       setError(errorMessage)
-      // Restore the text so user doesn't lose their work
       setText(submittedText)
     }
   }
@@ -101,30 +114,6 @@ export default function SurveyForm({
 
   return (
     <div>
-      {feedback && (
-        <p
-          style={{
-            textAlign: 'center',
-            color: '#28a745',
-            fontWeight: 'bold',
-            marginBottom: '1rem'
-          }}
-        >
-          {feedback}
-        </p>
-      )}
-      {error && (
-        <p
-          style={{
-            textAlign: 'center',
-            color: '#dc3545',
-            fontWeight: 'bold',
-            marginBottom: '1rem'
-          }}
-        >
-          {error}
-        </p>
-      )}
       <div className="guidelines">
         <p dangerouslySetInnerHTML={{ __html: s.writeCommentHelpText }} />
         <h2>{s.helpWriteListIntro}</h2>
@@ -135,6 +124,20 @@ export default function SurveyForm({
         </ul>
         <p dangerouslySetInnerHTML={{ __html: s.tipCommentsRandom }}></p>
       </div>
+
+      {feedback && (
+        <div className="comment-success-banner" ref={bannerRef}>
+          <span className="comment-success-icon">&#10003;</span>
+          <p>{feedback}</p>
+        </div>
+      )}
+      {error && (
+        <div className="comment-error-banner">
+          <span className="comment-error-icon">!</span>
+          <p>{error}</p>
+        </div>
+      )}
+
       <form className="submit-form" onSubmit={handleSubmit}>
         <div className="textarea-wrapper">
           <textarea
