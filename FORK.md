@@ -71,6 +71,46 @@ SOURCE_URL=https://github.com/keptlive/polis/tree/keptlive   # the "Source" link
 The conversation page then says "Riverton *Community Forum*". Everything
 else is built and run as upstream describes.
 
+## Self-hosted sign-in
+
+The admin console signs in with any OpenID Connect provider, through
+upstream's settings: `AUTH_ISSUER`, `AUTH_CLIENT_ID` and `AUTH_AUDIENCE`
+when the file-server image builds the console, and `AUTH_ISSUER`,
+`AUTH_AUDIENCE` and `JWKS_URI` for the server. Auth0, or any other
+provider, works as before.
+
+Community Forum's hub can itself be that provider, so a site needs no
+login company: the forum's admins sign in to the console with the same
+emailed link as on the forum's admin page. In `.env`:
+
+```sh
+AUTH_ISSUER=https://forum.example.org/oidc        # exactly this: no trailing slash
+AUTH_CLIENT_ID=polis-admin                         # the hub's oidc.clientId
+AUTH_AUDIENCE=polis                                # the hub's oidc.audience
+JWKS_URI=https://forum.example.org/oidc/jwks
+```
+
+Then rebuild the file-server image and restart the server. The hub's
+side, nginx, and moving an existing site over from Auth0 (what happens to
+the admins' existing logins) are in Community Forum's
+[docs/self-hosted-sign-in.md](https://github.com/keptlive/community-forum/blob/main/docs/self-hosted-sign-in.md).
+
+Polis needed no change for this:
+
+- The hub's access token carries `email` and `email_verified: true`, so
+  the server never calls `/userinfo`, and a first sign-in finds the
+  existing Polis account by its email, as with any provider.
+- `iss` and `aud` match `AUTH_ISSUER` and `AUTH_AUDIENCE`, and the token
+  has none of the claims of Polis's own participant tokens, so the server
+  routes it to the OIDC check (RS256, key by `kid` from `JWKS_URI`).
+- The console (oidc-client-ts) renews its token in a hidden frame
+  (`prompt=none`) at its redirect address, `window.location.origin`. On a
+  Community Forum site that address is the forum's home page, which passes
+  `?code=` and `?error=` on to `/home2`. Sign-out uses the hub's
+  `end_session_endpoint`.
+- `AUTH_CLIENT_ID` must not be `dev-client-id`: with that value the
+  console's sign-out skips the provider (upstream's simulator setting).
+
 ## Not in this fork
 
 - **The rest of the deployment** is in the Community Forum repository: the
