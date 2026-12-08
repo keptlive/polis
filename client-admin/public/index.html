@@ -8,22 +8,8 @@
 
     <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
-      rel="stylesheet" />
-    <!-- 100% privacy-first analytics -->
-    <% if (htmlWebpackPlugin.options.isProduction) { %>
-    <script
-      data-collect-dnt="true"
-      async
-      src="https://scripts.simpleanalyticscdn.com/latest.js"></script>
-    <noscript
-      ><img
-        src="https://queue.simpleanalyticscdn.com/noscript.gif?collect-dnt=true"
-        alt=""
-        referrerpolicy="no-referrer-when-downgrade"
-    /></noscript>
-    <% } %>
+    <!-- Community Forum: no third-party analytics or fonts (upstream loads
+         Simple Analytics and Space Mono from Google Fonts here). -->
     <style>
       * {
         font-variant-ligatures: none;
