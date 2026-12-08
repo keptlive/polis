@@ -7,6 +7,7 @@ interface ImportMetaEnv {
   readonly INTERNAL_SERVICE_URL: string
   readonly PUBLIC_BRAND_LEAD?: string
   readonly PUBLIC_BRAND_NAME?: string
+  readonly PUBLIC_STORAGE_PREFIX?: string
   // Add other environment variables as needed
 }
 

@@ -36,6 +36,7 @@ services:
         - OIDC_CACHE_KEY_ID_TOKEN_SUFFIX=${OIDC_CACHE_KEY_ID_TOKEN_SUFFIX}
         - PUBLIC_BRAND_LEAD=${BRAND_LEAD:-}
         - PUBLIC_BRAND_NAME=${BRAND_NAME:-Community Forum}
+        - PUBLIC_STORAGE_PREFIX=${STORAGE_PREFIX:-forum}
     container_name: client-participation-alpha
     restart: unless-stopped
     networks:
