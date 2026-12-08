@@ -115,6 +115,19 @@ const hideHeader = Astro.url.searchParams.get('hide_header');
   lang={pageLang || 'en'}
   dir={s.direction}
 >
+  {/* Expose the conversation ID for clients served under a readable /t/<slug>
+      URL, where it can't be derived from the address bar */}
+  <script define:vars={{ conversation_id }} is:inline>
+    window.__CONVERSATION_ID = conversation_id;
+    // Canonicalize the address bar to the readable /<slug> URL. Also heals
+    // browsers that cached old 301s and legacy /t/ or /alpha/ links.
+    if (/^\/(?:t\/[a-z0-9-]+|(?:alpha\/)?[0-9][0-9A-Za-z]+)$/.test(location.pathname)) {
+      fetch('/public/topics').then(function (r) { return r.json(); }).then(function (ts) {
+        var t = (ts || []).find(function (x) { return x.zinvite === conversation_id; });
+        if (t && t.slug) history.replaceState(null, '', '/' + t.slug);
+      }).catch(function () {});
+    }
+  </script>
   {/* Handle JWT token from initial data on client side - MUST be synchronous to avoid race conditions */}
   <script define:vars={{ initialData }} is:inline>
     if (initialData && initialData.auth && initialData.auth.token) {

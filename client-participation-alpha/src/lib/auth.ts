@@ -10,6 +10,13 @@ export function getConversationIdFromUrl(): string | null {
     return null
   }
 
+  // Preferred: the SSR page injects the ID (needed when serving under a
+  // readable /t/<slug> URL, where the path doesn't contain the ID)
+  const injected = (window as { __CONVERSATION_ID?: string }).__CONVERSATION_ID
+  if (injected) {
+    return injected
+  }
+
   const pathname = window.location.pathname
   // Match patterns like /alpha/2demo or just /2demo
   // Conversation IDs start with a digit followed by alphanumeric chars
