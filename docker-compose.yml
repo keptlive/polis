@@ -34,6 +34,8 @@ services:
         - PUBLIC_AUTH_NAMESPACE=${AUTH_NAMESPACE}
         - OIDC_CACHE_KEY_PREFIX=${OIDC_CACHE_KEY_PREFIX}
         - OIDC_CACHE_KEY_ID_TOKEN_SUFFIX=${OIDC_CACHE_KEY_ID_TOKEN_SUFFIX}
+        - PUBLIC_BRAND_LEAD=${BRAND_LEAD:-}
+        - PUBLIC_BRAND_NAME=${BRAND_NAME:-Community Forum}
     container_name: client-participation-alpha
     restart: unless-stopped
     networks:
@@ -197,6 +199,7 @@ services:
         AUTH_CLIENT_ID: ${AUTH_CLIENT_ID}
         AUTH_ISSUER: ${AUTH_ISSUER}
         AUTH_NAMESPACE: ${AUTH_NAMESPACE}
+        BRAND_SHORT: ${BRAND_SHORT:-Community Forum}
         DD_APPLICATION_ID: ${DD_APPLICATION_ID}
         DD_CLIENT_TOKEN: ${DD_CLIENT_TOKEN}
         DD_SITE: ${DD_SITE}

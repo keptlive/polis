@@ -31,7 +31,7 @@ const InteriorHeader = ({ children }) => {
           }}
           to="/">
           <Logomark style={{ position: 'relative', top: 2 }} fill={'white'} />
-          <Box sx={{ fontSize: [2, 2, 2], whiteSpace: 'nowrap' }}>Polis</Box>
+          <Box sx={{ fontSize: [2, 2, 2], whiteSpace: 'nowrap' }}>{process.env.BRAND_SHORT}</Box>
         </Link>
         <Link
           id="signoutLink"

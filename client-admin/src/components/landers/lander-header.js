@@ -23,7 +23,7 @@ class Header extends Component {
                 style={{ marginRight: 10, position: 'relative', top: 6 }}
                 fill={theme.colors.primary}
               />
-              Polis
+              {process.env.BRAND_SHORT}
             </Link>
           </Box>
           <Box>

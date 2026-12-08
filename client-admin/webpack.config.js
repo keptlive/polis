@@ -103,7 +103,9 @@ export default (env, argv) => {
         'process.env.AUTH_AUDIENCE': JSON.stringify(process.env.AUTH_AUDIENCE),
         'process.env.AUTH_CLIENT_ID': JSON.stringify(process.env.AUTH_CLIENT_ID),
         'process.env.AUTH_ISSUER': JSON.stringify(process.env.AUTH_ISSUER),
-        'process.env.AUTH_NAMESPACE': JSON.stringify(process.env.AUTH_NAMESPACE)
+        'process.env.AUTH_NAMESPACE': JSON.stringify(process.env.AUTH_NAMESPACE),
+        // Community Forum: the name shown in the console header (client-admin/.env or the build environment)
+        'process.env.BRAND_SHORT': JSON.stringify(process.env.BRAND_SHORT || 'Community Forum')
       }),
 
       isProduction &&

@@ -55,7 +55,7 @@ export default {
   colors: {
     text: '#60656f',
     background: '#FFF',
-    primary: '#03a9f4',
+    primary: '#3b6b4a',
     secondary: '#f6f7f8',
     mediumGray: '#60656f',
     textSecondary: '#8a9099',
@@ -68,8 +68,8 @@ export default {
     errorHover: '#e04d60',
     warning: '#ffb74d',
     warningHover: '#f5a732',
-    info: '#03a9f4',
-    infoHover: '#0288d1',
+    info: '#3b6b4a',
+    infoHover: '#2d5439',
     // Utility grays
     gray: '#6b7280',
     lightGray: '#9ca3af',

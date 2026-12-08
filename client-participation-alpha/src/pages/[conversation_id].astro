@@ -2,7 +2,6 @@
 import { marked } from 'marked'
 import { fetchParticipationInit } from '../api/participation'
 import type { ParticipationInitData } from '../api/types'
-import DonateMessage from '../components/DonateMessage'
 import Header from '../components/Header.astro'
 import Survey from '../components/Survey'
 import SurveyForm from '../components/SurveyForm'
@@ -11,7 +10,6 @@ import TreeviteInvites from '../components/TreeviteInvites'
 import TreeviteLoginCodeModal from '../components/TreeviteLoginCodeModal'
 import VisualizationContainer from '../components/VisualizationContainer'
 import XidOidcConflictWarning from '../components/XidOidcConflictWarning'
-import PolisLogo from '../components/icons/PolisLogo'
 import Layout from '../pages/layouts/Layout.astro'
 import { getTranslations } from '../strings/strings'
 import type { Translations } from '../strings/types'
@@ -200,12 +198,10 @@ const hideHeader = Astro.url.searchParams.get('hide_header');
     )}
 
     <div style="margin-top: 3rem; text-align: center;">
-      <PolisLogo size={120} />
       <div class="footer-links">
         <a href="/privacy" target="_blank" rel="noopener noreferrer">{s.privacy}</a>
         <a href="/tos" target="_blank" rel="noopener noreferrer">{s.TOS}</a>
       </div>
-      <DonateMessage client:load />
     </div>
   </div>
 </Layout>

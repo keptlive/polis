@@ -7,15 +7,17 @@ interface Props {
   dir?: 'ltr' | 'rtl';
 }
 
-const { title = 'Polis Conversation', lang = 'en', dir = 'ltr' } = Astro.props;
+const brand = [import.meta.env.PUBLIC_BRAND_LEAD, import.meta.env.PUBLIC_BRAND_NAME || 'Community Forum'].filter(Boolean).join(' ');
+const { title = brand, lang = 'en', dir = 'ltr' } = Astro.props;
 ---
 <!DOCTYPE html>
 <html lang={lang} dir={dir}>
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <!-- Relative URL so it works when app is mounted at /alpha/ behind nginx -->
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <!-- Fonts are self-hosted (served by the host nginx) — no third-party requests -->
+    <link href="/fonts/fonts.css" rel="stylesheet" />
     <title>{title}</title>
 </head>
 <body>

@@ -1,6 +1,9 @@
 ---
-import PolisLogo from './icons/PolisLogo'
+// The site's name, set at build time: PUBLIC_BRAND_LEAD ("Riverton") and
+// PUBLIC_BRAND_NAME ("Community Forum") render as "Riverton <em>Community Forum</em>".
+const lead = import.meta.env.PUBLIC_BRAND_LEAD || ''
+const name = import.meta.env.PUBLIC_BRAND_NAME || 'Community Forum'
 ---
-<header style="text-align: center; margin-bottom: 2rem;">
-  <PolisLogo size={80} />
+<header class="site-header">
+  <h2>{lead && `${lead} `}<em>{name}</em></h2>
 </header>
