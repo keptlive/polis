@@ -37,6 +37,7 @@ services:
         - PUBLIC_BRAND_LEAD=${BRAND_LEAD:-}
         - PUBLIC_BRAND_NAME=${BRAND_NAME:-Community Forum}
         - PUBLIC_STORAGE_PREFIX=${STORAGE_PREFIX:-forum}
+        - PUBLIC_SOURCE_URL=${SOURCE_URL:-https://github.com/keptlive/polis/tree/keptlive}
     container_name: client-participation-alpha
     restart: unless-stopped
     networks:

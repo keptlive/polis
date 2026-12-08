@@ -109,6 +109,11 @@ if (initialData) {
 }
 
 const hideHeader = Astro.url.searchParams.get('hide_header');
+
+// Community Forum: this page runs modified Polis code (AGPL-3.0, section 13),
+// so it links to the source it was built from. PUBLIC_SOURCE_URL is a build
+// setting; point it at your own fork if you change the code.
+const sourceUrl = import.meta.env.PUBLIC_SOURCE_URL || 'https://github.com/keptlive/polis/tree/keptlive'
 ---
 <Layout
   title={surveyDetails?.title ?? 'Loading Conversation...'}
@@ -243,6 +248,7 @@ const hideHeader = Astro.url.searchParams.get('hide_header');
       <div class="footer-links">
         <a href="/privacy" target="_blank" rel="noopener noreferrer">{s.privacy}</a>
         <a href="/tos" target="_blank" rel="noopener noreferrer">{s.TOS}</a>
+        <a href={sourceUrl} target="_blank" rel="noopener noreferrer">Source</a>
       </div>
     </div>
   </div>
