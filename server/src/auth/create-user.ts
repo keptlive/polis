@@ -97,6 +97,20 @@ async function getOrCreateUserIDFromOidcSub(
               });
             }
 
+            // A new login whose userinfo email the identity provider has not
+            // verified (marked by the JWT middleware) never makes or links an
+            // account, before anything is touched: the address could be
+            // someone else's. Logins already linked (above) are not affected.
+            if (oidcUser.__unverifiedUserinfoEmail) {
+              return pg.query("ROLLBACK", [], () =>
+                reject(
+                  new Error(
+                    `New OIDC sign-in refused: email not verified by the identity provider. Sub: ${oidcSub}`
+                  )
+                )
+              );
+            }
+
             // No mapping exists, so we need to create user and/or mapping
             // Use improved upsert approach that handles constraint violations better
             const upsertUserQuery = `

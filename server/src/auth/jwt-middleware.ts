@@ -115,14 +115,17 @@ const extractUserFromJWT = (
           const token = authHeader ? authHeader.substring(7) : "";
           const userInfo = await fetchUserInfo(token, Config.authIssuer as string, req.jwtPayload.sub);
           if (userInfo && userInfo.sub === oidcSub) {
-            // The email finds (or claims) the Polis account with that address,
-            // so only a verified email of this same subject is used. An
-            // unverified one stays unset: otherwise anyone who signs up with
-            // the identity provider under someone else's address would take
-            // over that person's Polis account.
-            if (userInfo.email && userInfo.email_verified === true) {
-              req.jwtPayload.email = userInfo.email;
-              req.jwtPayload.email_verified = true;
+            // Only an answer about this same subject is used. Its email finds
+            // (or claims) the Polis account with that address, so an email
+            // the identity provider has not verified is marked: it still
+            // signs in a login already linked to an account, but never links
+            // a new one (see getOrCreateUserIDFromOidcSub). Otherwise anyone
+            // who signs up with the identity provider under someone else's
+            // address would take over that person's Polis account.
+            req.jwtPayload.email = userInfo.email;
+            req.jwtPayload.email_verified = userInfo.email_verified;
+            if (userInfo.email_verified !== true) {
+              req.jwtPayload.__unverifiedUserinfoEmail = true;
             }
             req.jwtPayload.name = userInfo.name;
             req.jwtPayload.nickname = userInfo.nickname;
