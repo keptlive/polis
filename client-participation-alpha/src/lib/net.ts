@@ -163,7 +163,8 @@ async function polisFetch<T = unknown>(
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'max-age=0'
+    'Cache-Control': 'max-age=0',
+    ...(typeof window === "undefined" ? { "X-Forwarded-Proto": "https" } : {}),
   }
 
   let body: string | null = null
