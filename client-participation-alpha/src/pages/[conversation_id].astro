@@ -143,12 +143,27 @@ const hideHeader = Astro.url.searchParams.get('hide_header');
           
           if (conversationId && window.localStorage) {
             const tokenKey = "participant_token_" + conversationId;
-            window.localStorage.setItem(tokenKey, token);
-            
-            // Dispatch event to notify components
-            window.dispatchEvent(new CustomEvent('polis-token-update', { 
-              detail: { conversation_id: conversationId } 
-            }));
+            // Only adopt the SSR token when this device has no participant yet
+            // or the visitor arrived with an explicit ?xid= identity. Otherwise
+            // an SSR-minted token for a different pid would orphan the votes
+            // already cast from this device.
+            const existing = window.localStorage.getItem(tokenKey);
+            const hasExplicitXid = new URLSearchParams(window.location.search).has('xid');
+            if (!existing || hasExplicitXid) {
+              window.localStorage.setItem(tokenKey, token);
+
+              // Dispatch event to notify components
+              window.dispatchEvent(new CustomEvent('polis-token-update', {
+                detail: { conversation_id: conversationId }
+              }));
+            }
+            if (hasExplicitXid) {
+              // Never leave the identity in the address bar — a copied link
+              // would let someone else vote as this participant.
+              const clean = new URL(window.location.href);
+              clean.searchParams.delete('xid');
+              window.history.replaceState({}, '', clean.pathname + (clean.search || '') + clean.hash);
+            }
           }
         }
       } catch (e) {
