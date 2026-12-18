@@ -1,3 +1,5 @@
+> **Self-hosted civic fork (`keptlive` branch).** Minimal AGPL-3.0 fork of [compdemocracy/polis](https://github.com/compdemocracy/polis) powering [Community Forum](https://github.com/keptlive/community-forum) (live at [croton.forum](https://croton.forum)): third-party analytics and external fonts stripped, self-hosted OIDC admin sign-in, readable conversation URLs, and AGPL source footer link. See **[FORK.md](FORK.md)** for the full commit-by-commit changelog.
+
 # Polis
 
 Polis is an AI powered sentiment gathering platform. More organic than surveys and less effort than focus groups.
